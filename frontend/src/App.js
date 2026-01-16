@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
@@ -23,11 +23,41 @@ function ScrollToTop() {
 }
 
 function App() {
+  const [message, setMessage] = useState("Loading...");
+
+  useEffect(() => {
+    // The REACT_APP_BACKEND_URL is defined in the .env file
+    const backendUrl = process.env.REACT_APP_BACKEND_URL;
+    
+    // Fetch data from the backend's root API endpoint
+    fetch(`${backendUrl}/api/`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.json();
+      })
+      .then((data) => {
+        // Set the message from the backend
+        setMessage(data.message);
+      })
+      .catch((error) => {
+        console.error("Error fetching data from backend:", error);
+        setMessage("Could not connect to backend. Is it running?");
+      });
+  }, []); // The empty dependency array ensures this effect runs only once
+
   return (
     <div className="App">
       <BrowserRouter>
         <ScrollToTop />
         <Header />
+        
+        {/* Display the message from the backend */}
+        <div style={{ padding: '10px', textAlign: 'center', backgroundColor: '#f0f0f0' }}>
+          <h2>Message from Backend: "{message}"</h2>
+        </div>
+
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/menu" element={<Menu />} />
